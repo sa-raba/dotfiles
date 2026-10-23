@@ -123,7 +123,7 @@ alias find='fd'
 alias ld='lazydocker'
 alias lg='lazygit'
 alias zj='zellij'
-alias zjm='zellij action override-layout --retain-existing-terminal-panes ~/.config/zellij/layouts/main.kdl'
+alias zjm='zellij action override-layout --retain-existing-terminal-panes --apply-only-to-active-tab ~/.config/zellij/layouts/main.kdl'
 alias mount-g='~/dotfiles/config/mount_g.sh'
 
 # Project helpers
