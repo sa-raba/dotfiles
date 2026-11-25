@@ -2,18 +2,11 @@
 
 ## イメージの作成
 
-`BASE_IMAGE` はデフォルト値を持たないため、build 時に必ず指定します。
+`PYTHON_VERSION` と `GO_VERSION` はデフォルト値を持たないため、build 時に必ず指定します。
 以下のコマンドはリポジトリのルートディレクトリで実行してください。
-どのイメージにも共通ツールと Node.js、Codex がインストールされ、`BASE_IMAGE` に応じて
-追加の実行環境が変わります。
 
 ```bash
-# Node.js 24
-docker build --build-arg BASE_IMAGE=debian:bookworm-slim --build-arg NODE_VERSION=24 -f docker/Dockerfile -t devbox-node:24 .
-# Go 1.26
-docker build --build-arg BASE_IMAGE=golang:1.26-bookworm -f docker/Dockerfile -t devbox-go:1.26 .
-# Python 3.13
-docker build --build-arg BASE_IMAGE=python:3.13-bookworm -f docker/Dockerfile -t devbox-python:3.13 .
+docker build -f docker/Dockerfile --build-arg PYTHON_VERSION=3.13 --build-arg GO_VERSION=1.26 -t devbox:python3.13-go1.26 .
 ```
 
 ## 関連コマンド
@@ -21,28 +14,20 @@ docker build --build-arg BASE_IMAGE=python:3.13-bookworm -f docker/Dockerfile -t
 ```bash
 # 初回のみ、ネットワークを作成
 docker network create work-shared
-# Node / Go / Python 環境の起動、接続、停止
-# 引数なしなら、ローカルにビルド済みのイメージから選択
+# 環境の起動、接続、停止
 dcu
 dcb
 dcs
-dcd
-
-# 明示指定も可能
-dcu node:24
-dcb python:3.13
 
 # コンテナを削除する場合
-dcd node:24
+dcd
 ```
 
 `dcu` はコンテナを作成・起動し、`dcb` はコンテナの `app` サービスに接続します。
 `dcs` はコンテナを保持したまま停止し、`dcd` はコンテナを削除します。
-引数を指定する場合は `node:VERSION`、`go:VERSION`、`python:VERSION` の形式で指定してください。
-引数なしの場合は、ローカルに存在する `devbox-*` イメージから選択します。選択結果は
-現在のシェルセッション中だけ保持されるため、続けて `dcu`、`dcb`、`dcs`、`dcd` を
-実行できます。別のイメージへ切り替える場合は、引数を明示してください。
-compose ファイルは共通のものを使用し、指定した runtime に対応するイメージが選択されます。
+引数なしの場合は、ローカルにビルド済みのイメージから `python3.13-go1.26` などを選択します。
+選択結果は同じシェルセッション中に引き継がれます。`dcu python3.13-go1.26` のように明示指定もできます。
+compose ファイルは共通のものを使用し、指定した組み合わせに対応するイメージが選択されます。
 
 ツール類は Dockerfile の build 時にインストールされます。起動時はリポジトリを
 `/workspace` にマウントし、作業ツリーをそのまま利用します。compose はイメージを

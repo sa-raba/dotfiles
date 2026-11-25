@@ -40,18 +40,18 @@ dce() {
 
 dc_help() {
   echo "Usage:"
-  echo "  dcu [RUNTIME]  Start containers"
-  echo "  dcb [RUNTIME]  Open bash"
-  echo "  dcs [RUNTIME]  Stop containers"
-  echo "  dcd [RUNTIME]  Stop and remove containers"
-  echo "  RUNTIME: node:VERSION, go:VERSION, or python:VERSION"
-  echo "  Without RUNTIME, select a locally built devbox image"
+  echo "  dcu [TAG]  Start containers"
+  echo "  dcb [TAG]  Open bash"
+  echo "  dcs [TAG]  Stop containers"
+  echo "  dcd [TAG]  Stop and remove containers"
+  echo "  TAG: a devbox tag, for example python3.13-go1.26"
+  echo "  Without TAG, select a locally built devbox image"
 }
 
 dc_select() {
   local selected
-  selected="$({ docker image ls --format '{{.Repository}}:{{.Tag}}' \
-    | awk '$0 ~ /^devbox-(node|go|python):[^:]+$/ { sub(/^devbox-/, ""); print }' \
+  selected="$({ docker image ls --format '{{.Tag}}' devbox \
+    | awk '$0 != "<none>"' \
     | sort -V; } | fzf --height 40% --reverse --prompt='Runtime > ')" || return 1
 
   [[ -n "$selected" ]] || return 1
@@ -75,16 +75,12 @@ dc() {
   local project_name
   project_name="$(basename "$PWD" | tr '[:upper:]' '[:lower:]')"
 
-  case "$runtime" in
-    node:?*|go:?*|python:?*)
-      ;;
-    *)
-      echo "Runtime must include a version: node:24, go:1.24, or python:3.13" >&2
-      return 1
-      ;;
-  esac
+  if [[ ! "$runtime" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$ ]]; then
+    echo "Specify a devbox tag, for example python3.13-go1.26." >&2
+    return 1
+  fi
 
-  CODEX_IMAGE="devbox-${runtime}" \
+  CODEX_IMAGE="devbox:${runtime}" \
     docker compose \
       -p "$project_name" \
       -f "${HOME}/dotfiles/docker/docker-compose.yml" \

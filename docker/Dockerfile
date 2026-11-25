@@ -1,12 +1,17 @@
-ARG BASE_IMAGE
-FROM ${BASE_IMAGE}
+ARG PYTHON_VERSION
+ARG GO_VERSION
+
+FROM golang:${GO_VERSION}-bookworm AS go-toolchain
+FROM python:${PYTHON_VERSION}-bookworm
 
 ARG NODE_VERSION=24
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV VOLTA_HOME=/home/work/.volta
-ENV PATH=/home/work/.local/bin:/home/work/.volta/bin:${PATH}
+ENV GOTOOLCHAIN=local
+ENV PATH=/home/work/.local/bin:/home/work/.volta/bin:/home/work/go/bin:/usr/local/go/bin:${PATH}
 
+COPY --from=go-toolchain /usr/local/go /usr/local/go
 COPY config /home/work/dotfiles/config
 COPY .config /home/work/dotfiles/.config
 COPY --chmod=0755 docker/codex-entrypoint.sh /usr/local/bin/codex-entrypoint.sh
