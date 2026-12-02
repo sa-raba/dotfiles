@@ -124,7 +124,7 @@ fi
 # --- 12. Difftastic ---
 if [ ! -f "$BIN_DIR/difft" ] || [ "$UPDATE" = "1" ]; then
     echo "--- Installing Difftastic ---"
-    gh release download --repo Wilfred/difftastic --pattern "difft-x86_64-unknown-linux-gnu.tar.gz" --clobber
+    gh release download --repo Wilfred/difftastic --pattern "difft-*x86_64-unknown-linux-gnu.tar.gz" --clobber
     tar xf difft-*.tar.gz
     install difft "$BIN_DIR/"
     rm difft
