@@ -64,6 +64,13 @@ if [ ! -f "$BIN_DIR/difft" ] || [ "$UPDATE" = "1" ]; then
     curl $CURL_OPTS -o difft.tar.gz "$DIFFT_URL" && tar xf difft.tar.gz && install difft "$BIN_DIR/"
 fi
 
+if [ ! -f "$BIN_DIR/delta" ] || [ "$UPDATE" = "1" ]; then
+    echo "--- Installing Delta ---"
+    curl $CURL_OPTS -o delta.tar.gz "$DELTA_URL"
+    tar xf delta.tar.gz
+    install delta-*-x86_64-unknown-linux-musl/delta "$BIN_DIR/"
+fi
+
 if [ ! -f "$BIN_DIR/eza" ] || [ "$UPDATE" = "1" ]; then
     echo "--- Installing eza ---"
     curl $CURL_OPTS -o eza.tar.gz "$EZA_URL" && tar xf eza.tar.gz && install eza "$BIN_DIR/"
